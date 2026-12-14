@@ -1,0 +1,93 @@
+@extends('layouts.app')
+
+@section('title', \App\Models\Setting::get('site_name', 'PouyeshShop') . ' — فروشگاه فانتزی')
+
+@section('content')
+
+    {{-- ۱. بخش هیرو (Hero) --}}
+    <section class="relative bg-[#F8F3EC]">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+            <div class="max-w-xl">
+                <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color: #669bbc;">دنیای رنگارنگ هدایا</p>
+                <h1 class="text-4xl md:text-6xl font-black leading-tight mb-6 text-gray-900">
+                    شاد و خاص باش.<br>هدیه‌های فانتزی بگیر.
+                </h1>
+                <p class="text-base text-gray-600 mb-8 max-w-md leading-relaxed">
+                    استایل و شادی خود را با مجموعه‌ای از لوازم‌التحریر و هدیه‌های خاص و منحصر به فرد ما بیان کنید.
+                </p>
+                <div class="flex gap-3">
+                    <a href="{{ route('products.index') }}" class="bg-[#669bbc] hover:bg-[#5588a8] text-white px-8 py-3 rounded-md font-bold transition-colors">مشاهده محصولات</a>
+                    <a href="#" class="bg-transparent border border-gray-400 text-gray-800 hover:border-gray-800 px-8 py-3 rounded-md font-bold transition-colors">درباره ما</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ۲. بخش دسته‌بندی‌ها --}}
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color: #669bbc;">خرید بر اساس دسته</p>
+                <h2 class="text-2xl md:text-3xl font-black text-gray-900">دسته‌بندی‌های محبوب</h2>
+            </div>
+            <a href="{{ route('products.index') }}" class="text-sm font-bold border-b border-gray-900 pb-1 hover:text-[#669bbc] hover:border-[#669bbc] transition-colors hidden md:inline">مشاهده همه</a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            @foreach(\App\Models\Category::whereNull('parent_id')->take(4)->get() as $cat)
+                <a href="{{ route('products.index', ['category' => $cat->slug]) }}" class="relative block rounded-lg overflow-hidden group h-[300px]">
+                    {{-- در صورت داشتن عکس برای دسته‌بندی، اینجا قرار دهید. فعلاً از یک عکس ثابت استفاده می‌کنیم --}}
+                    <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&q=80&w=600"
+                         alt="{{ $cat->name }}"
+                         class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                    <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 to-transparent flex items-end">
+                        <h3 class="text-white font-bold text-lg">{{ $cat->name }}</h3>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- ۳. محصولات ویژه (جدیدترین‌ها) --}}
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 border-t border-gray-200">
+        <div class="flex items-end justify-between mb-8">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest mb-2" style="color: #669bbc;">ویترین فروشگاه</p>
+                <h2 class="text-2xl md:text-3xl font-black text-gray-900">جدیدترین محصولات</h2>
+            </div>
+            <a href="{{ route('products.index') }}" class="text-sm font-bold border-b border-gray-900 pb-1 hover:text-[#669bbc] hover:border-[#669bbc] transition-colors hidden md:inline">مشاهده همه</a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            @forelse($products as $product)
+                @include('partials.product-card', ['product' => $product])
+            @empty
+                <div class="col-span-full text-center py-10">
+                    <p class="text-gray-500">هنوز محصولی در فروشگاه ثبت نشده است.</p>
+                </div>
+            @endforelse
+        </div>
+    </section>
+
+    {{-- ۴. بنر تبلیغاتی بزرگ --}}
+    <section class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <div class="bg-[#2d3047] text-white rounded-lg overflow-hidden">
+            <div class="grid md:grid-cols-2 items-center">
+                <div class="p-8 md:p-16">
+                    <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color: #EBD8EF;">فصل جدید</p>
+                    <h2 class="text-3xl md:text-4xl font-black mb-4">مجموعه هدایای خاص</h2>
+                    <p class="text-sm text-gray-300 mb-6 max-w-md leading-relaxed">
+                        جدیدترین طرح‌های لوازم‌التحریر و هدیه‌های فانتزی را کشف کنید — ساخته شده برای شادی و ماندگاری.
+                    </p>
+                    <a href="{{ route('products.index') }}" class="bg-white text-gray-900 hover:bg-gray-100 px-8 py-3 rounded-md font-bold transition-colors">مشاهده مجموعه</a>
+                </div>
+                <div class="h-[300px] md:h-[500px]">
+                    <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&q=80&w=800"
+                         alt="مجموعه هدایا"
+                         class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+@endsection

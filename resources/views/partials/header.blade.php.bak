@@ -1,0 +1,62 @@
+<header class="sticky top-0 z-50 bg-white border-b border-gray-200">
+    {{-- نوار اطلاع‌رسانی بالا --}}
+    <div class="text-center py-2 text-xs font-bold"
+         style="background: {{ \App\Models\Setting::get('topbar_bg', '#EBD8EF') }}; color: {{ \App\Models\Setting::get('topbar_color', '#2d3047') }};">
+        {{ \App\Models\Setting::get('topbar_text', 'ارسال رایگان برای خرید بالای ۵۰۰ هزار تومان') }}
+    </div>
+
+    {{-- هدر اصلی --}}
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between py-4 gap-4">
+
+            {{-- لوگو --}}
+            <a href="{{ route('home') }}" class="text-2xl font-black tracking-widest flex items-center gap-2" style="color: #2d3047;">
+                @if(\App\Models\Setting::get('site_logo'))
+                    <img src="{{ asset('storage/' . \App\Models\Setting::get('site_logo')) }}" class="w-8 h-8 rounded-full object-cover">
+                @else
+                    🎈
+                @endif
+                {{ \App\Models\Setting::get('site_name', 'POUYESH') }}
+            </a>
+
+            {{-- منوی اصلی --}}
+            <nav class="hidden lg:flex items-center gap-8 text-sm font-bold" style="color: #2d3047;">
+                <a href="{{ route('home') }}" class="hover:text-[#669bbc] transition-colors">خانه</a>
+                <a href="{{ route('products.index') }}" class="hover:text-[#669bbc] transition-colors">فروشگاه</a>
+                <a href="{{ route('products.index', ['sort' => 'newest']) }}" class="hover:text-[#669bbc] transition-colors">جدیدترین‌ها</a>
+                <a href="{{ route('products.index', ['sort' => 'cheapest']) }}" class="text-[#edafb8] hover:text-[#669bbc] transition-colors">تخفیف‌ها 🔥</a>
+            </nav>
+
+            {{-- آیکون‌ها --}}
+            <div class="flex items-center gap-4" style="color: #2d3047;">
+                {{-- جستجو --}}
+                <form action="{{ route('products.index') }}" method="GET" class="relative hidden sm:block">
+                    <input type="text" name="q" placeholder="جستجو..." class="w-32 md:w-48 rounded-full border border-gray-300 py-1.5 pr-3 pl-8 text-xs outline-none focus:border-[#669bbc] transition-all focus:w-48 md:focus:w-64">
+                    <button type="submit" class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </button>
+                </form>
+
+                {{-- حساب کاربری --}}
+                @auth
+                    <a href="{{ route('dashboard') }}" class="hover:text-[#669bbc] transition-colors" title="حساب کاربری">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="hover:text-[#669bbc] transition-colors" title="ورود / ثبت‌نام">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </a>
+                @endauth
+
+                {{-- سبد خرید --}}
+                <a href="{{ route('cart.index') }}" class="relative hover:text-[#669bbc] transition-colors" title="سبد خرید">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                    <span class="absolute -top-1.5 -right-2 bg-[#669bbc] text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                        {{ \App\Models\Cart::count() }}
+                    </span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</header>

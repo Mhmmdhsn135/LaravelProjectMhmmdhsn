@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+
+    /* پالت ترکیبی */
+    --color-fantasy-lilac: #EBD8EF;
+    --color-fantasy-pink: #F8EAF3;
+    --color-fantasy-purple: #DCC6E4;
+    --color-fantasy-cream: #F8F3EC;
+    --color-fantasy-blue: #a2d2ff;
+    --color-fantasy-teal: #669bbc;
+    --color-fantasy-text: #2d3047;
+}
+
+@layer base {
+    html { direction: rtl; }
+    body {
+        background-color: var(--color-fantasy-cream);
+        font-family: var(--font-sans);
+        color: var(--color-fantasy-text);
+        min-height: 100vh;
+    }
+    h1, h2, h3 { font-weight: 900; }
+}
+
+@layer components {
+    .btn-fantasy {
+        @apply px-6 py-3 rounded-full font-bold text-white transition-all duration-300 shadow-md;
+        background: linear-gradient(135deg, var(--color-fantasy-teal), var(--color-fantasy-purple));
+    }
+    .btn-fantasy:hover { @apply scale-105 shadow-lg; }
+
+    .btn-fantasy-outline {
+        @apply px-6 py-3 rounded-full font-bold transition-all duration-300 border-2 bg-white/60;
+        border-color: var(--color-fantasy-teal);
+        color: var(--color-fantasy-teal);
+    }
+    .btn-fantasy-outline:hover {
+        background-color: var(--color-fantasy-teal);
+        color: white;
+    }
+
+    .card-fantasy {
+        @apply rounded-3xl shadow-sm p-6 transition-all duration-300 bg-white;
+        border: 1px solid rgba(220, 198, 228, 0.3);
+    }
+    .card-fantasy:hover { @apply shadow-xl; }
+
+    .input-fantasy {
+        @apply w-full rounded-2xl border-2 px-4 py-3 transition outline-none bg-white;
+        border-color: var(--color-fantasy-purple);
+    }
+    .input-fantasy:focus {
+        border-color: var(--color-fantasy-teal);
+        box-shadow: 0 0 0 3px rgba(162, 210, 255, 0.3);
+    }
+
+    .link-fantasy {
+        @apply font-bold underline-offset-4 hover:underline;
+        color: var(--color-fantasy-teal);
+    }
+
+    .badge-fantasy {
+        @apply inline-block px-3 py-1 rounded-full text-xs font-bold;
+        background: var(--color-fantasy-lilac);
+        color: var(--color-fantasy-text);
+    }
+
+    .section-title {
+        @apply text-2xl md:text-3xl font-black mb-6;
+        color: var(--color-fantasy-text);
+    }
+}
