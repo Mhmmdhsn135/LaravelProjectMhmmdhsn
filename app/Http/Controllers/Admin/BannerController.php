@@ -9,64 +9,86 @@ use Illuminate\Support\Facades\Storage;
 
 class BannerController extends Controller
 {
+    // همه بنرها رو از دیتابیس میاره و بر اساس ستون sort_order (ترتیب) مرتبشون می‌کنه.
     public function index()
     {
         $banners = Banner::orderBy('sort_order')->get();
+        //می‌ره صفحه admin/banners/index.blade.php رو نشون بده و لیست بنرها رو بهش پاس می‌ده.
         return view('admin.banners.index', compact('banners'));
     }
 
     public function create()
     {
-        return view('admin.banners.form');
+        return view('admin.banners.create');
     }
 
     public function store(Request $request)
     {
-        $data = $this->validateData($request);
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('banners', 'public');
-        }
+        $data = $request->validate([
+            'title'       => 'nullable|string|max:255',
+            'subtitle'    => 'nullable|string|max:255',
+            'link'        => 'nullable|string|max:2048',
+            'button_text' => 'nullable|string|max:100',
+            'image'       => 'required|image|max:4096',
+            'is_active'   => 'nullable|boolean',
+        ]);
+
+        $path = $request->file('image')->store('banners', 'public');
+        $data['url']       = Storage::disk('public')->url($path);
+        $data['sort_order'] = (int) Banner::max('sort_order') + 1;
+        $data['is_active']  = $request->boolean('is_active', true);
+
         Banner::create($data);
-        return redirect()->route('admin.banners.index')->with('success', 'بنر ایجاد شد.');
+
+        return redirect()->route('admin.banners.index')
+            ->with('success', 'بنر با موفقیت اضافه شد.');
     }
 
     public function edit(Banner $banner)
     {
-        return view('admin.banners.form', compact('banner'));
+        return view('admin.banners.edit', compact('banner'));
     }
 
     public function update(Request $request, Banner $banner)
     {
-        $data = $this->validateData($request);
+        $data = $request->validate([
+            'title'       => 'nullable|string|max:255',
+            'subtitle'    => 'nullable|string|max:255',
+            'link'        => 'nullable|string|max:2048',
+            'button_text' => 'nullable|string|max:100',
+            'image'       => 'nullable|image|max:4096',
+            'is_active'   => 'nullable|boolean',
+        ]);
+
         if ($request->hasFile('image')) {
-            if ($banner->image && ! str_starts_with($banner->image, 'http')) {
-                Storage::disk('public')->delete($banner->image);
-            }
-            $data['image'] = $request->file('image')->store('banners', 'public');
+            $path = $request->file('image')->store('banners', 'public');
+            $data['url'] = Storage::disk('public')->url($path);
         }
+
+        $data['is_active'] = $request->boolean('is_active');
         $banner->update($data);
-        return redirect()->route('admin.banners.index')->with('success', 'بنر به‌روزرسانی شد.');
+
+        return redirect()->route('admin.banners.index')
+            ->with('success', 'بنر به‌روزرسانی شد.');
     }
 
     public function destroy(Banner $banner)
     {
-        if ($banner->image && ! str_starts_with($banner->image, 'http')) {
-            Storage::disk('public')->delete($banner->image);
-        }
         $banner->delete();
         return back()->with('success', 'بنر حذف شد.');
     }
 
-    private function validateData(Request $request): array
+    public function reorder(Request $request)
     {
-        return $request->validate([
-                'title'       => 'nullable|string|max:255',
-                'subtitle'    => 'nullable|string|max:255',
-                'image'       => $request->isMethod('post') ? 'required|image|max:4096' : 'nullable|image|max:4096',
-                'link'        => 'nullable|string|max:500',
-                'button_text' => 'nullable|string|max:100',
-                'sort_order'  => 'nullable|integer|min:0',
-                'is_active'   => 'nullable|boolean',
-            ]) + ['is_active' => $request->has('is_active') ? 1 : 0];
+        $request->validate([
+            'ids'   => 'required|array',
+            'ids.*' => 'integer|exists:banners,id',
+        ]);
+
+        foreach ($request->ids as $index => $id) {
+            Banner::where('id', $id)->update(['sort_order' => $index]);
+        }
+
+        return response()->json(['success' => true]);
     }
 }

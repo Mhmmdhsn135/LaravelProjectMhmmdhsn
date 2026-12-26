@@ -36,6 +36,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-orders', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
 });
 
+// تخفیف
+Route::get('/discounts', [\App\Http\Controllers\ProductController::class, 'discounts'])->name('products.discounts');
+
+// صفحات ثابت (Static Pages)
+Route::get('/how-to-order', [\App\Http\Controllers\HomeController::class, 'howToOrder'])->name('pages.how-to-order');
+Route::get('/shipping', [\App\Http\Controllers\HomeController::class, 'shipping'])->name('pages.shipping');
+Route::get('/returns', [\App\Http\Controllers\HomeController::class, 'returns'])->name('pages.returns');
+Route::get('/faq', [\App\Http\Controllers\HomeController::class, 'faq'])->name('pages.faq');
+Route::get('/contact', [\App\Http\Controllers\HomeController::class, 'contact'])->name('pages.contact');
+Route::get('/about', [\App\Http\Controllers\HomeController::class, 'about'])->name('pages.about');
+
 // ادمین
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
@@ -43,6 +54,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class)->except('show');
 
     Route::delete('product-images/{image}', [\App\Http\Controllers\Admin\ProductController::class, 'deleteImage'])->name('product-images.destroy');
+
+    // ★ مسیر مرتب‌سازی بنرها (باید قبل از resource banners باشد)
+    Route::post('banners/reorder', [\App\Http\Controllers\Admin\BannerController::class, 'reorder'])->name('banners.reorder');
     Route::resource('banners', \App\Http\Controllers\Admin\BannerController::class)->except('show');
 
     Route::get('users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');

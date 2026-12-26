@@ -37,14 +37,11 @@ class ProductController extends Controller
         $data = $this->validateData($request);
         $data['slug'] = Str::slug($data['name']) . '-' . Str::random(5);
 
-        // عکس اصلی
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('products', 'public');
         }
 
         $product = Product::create($data);
-
-        // گالری چند عکس
         $this->saveGalleryImages($request, $product);
 
         return redirect()->route('admin.products.index')->with('success', 'محصول ایجاد شد.');
@@ -86,7 +83,6 @@ class ProductController extends Controller
         return back()->with('success', 'محصول حذف شد.');
     }
 
-    // حذف یک عکس از گالری
     public function deleteImage(ProductImage $image)
     {
         if (! str_starts_with($image->image, 'http')) {
@@ -99,20 +95,23 @@ class ProductController extends Controller
     private function validateData(Request $request): array
     {
         return $request->validate([
-            'name'        => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price'       => 'required|integer|min:0',
-            'stock'       => 'required|integer|min:0',
-            'category_id' => 'required|exists:categories,id',
-            'image'       => 'nullable|image|max:2048',
-            'gallery.*'   => 'nullable|image|max:2048',
+            'name'           => 'required|string|max:255',
+            'description'    => 'nullable|string',
+            'price'          => 'required|integer|min:0',
+            'discount_price' => 'nullable|integer|min:0|lt:price',
+            'stock'          => 'required|integer|min:0',
+            'category_id'    => 'required|exists:categories,id',
+            'image'          => 'nullable|image|max:2048',
+            'gallery.*'      => 'nullable|image|max:2048',
+        ], [
+            'discount_price.lt' => 'قیمت با تخفیف باید کمتر از قیمت اصلی باشد.',
         ]);
     }
 
     private function saveGalleryImages(Request $request, Product $product): void
     {
         if ($request->hasFile('gallery')) {
-            $sort = $product->images()->max('sort_order') + 1;
+            $sort = ($product->images()->max('sort_order') ?? 0) + 1;
             foreach ($request->file('gallery') as $file) {
                 $path = $file->store('products', 'public');
                 $product->images()->create([

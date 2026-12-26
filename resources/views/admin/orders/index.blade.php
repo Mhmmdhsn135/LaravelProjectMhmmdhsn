@@ -16,14 +16,24 @@
     <div class="bg-white rounded-3xl shadow overflow-hidden">
         <table class="w-full text-sm">
             <thead class="bg-[#a2d2ff]/40">
-            <tr><th class="p-3 text-right">#</th><th class="p-3 text-right">کاربر</th><th class="p-3 text-right">مبلغ</th><th class="p-3 text-right">وضعیت</th><th class="p-3 text-right">عملیات</th></tr>
+            <tr>
+                <th class="p-3 text-right">#</th>
+                <th class="p-3 text-right">نام گیرنده</th>
+                <th class="p-3 text-right">مبلغ کل</th>
+                <th class="p-3 text-right">روش ارسال</th>
+                <th class="p-3 text-right">هزینه ارسال</th>
+                <th class="p-3 text-right">وضعیت</th>
+                <th class="p-3 text-right">عملیات</th>
+            </tr>
             </thead>
             <tbody>
             @forelse($orders as $o)
                 <tr class="border-t hover:bg-[#ffc8dd]/20">
                     <td class="p-3">{{ $o->id }}</td>
-                    <td class="p-3 font-bold">{{ $o->user->name ?? '-' }}</td>
+                    <td class="p-3 font-bold">{{ $o->customer_name ?? $o->user->name ?? '-' }}</td>
                     <td class="p-3">{{ number_format($o->total_amount) }}</td>
+                    <td class="p-3">{{ $o->shipping_method === 'tipax' ? 'تیپاکس' : 'پست پیشتاز' }}</td>
+                    <td class="p-3">{{ number_format($o->shipping_cost ?? 0) }} ت</td>
                     <td class="p-3">
                     <span class="px-2 py-1 rounded-full text-xs
                         @if($o->status === 'paid') bg-green-100 text-green-700
@@ -36,10 +46,11 @@
                     <td class="p-3"><a href="{{ route('admin.orders.show', $o) }}" class="text-[#669bbc] font-bold">مشاهده</a></td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="p-8 text-center text-gray-400">سفارشی نیست.</td></tr>
+                <tr><td colspan="7" class="p-8 text-center text-gray-400">سفارشی نیست.</td></tr>
             @endforelse
             </tbody>
         </table>
     </div>
+
     <div class="mt-6">{{ $orders->links() }}</div>
 @endsection

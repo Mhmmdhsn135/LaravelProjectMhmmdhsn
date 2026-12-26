@@ -8,12 +8,12 @@
     <div class="py-8 max-w-7xl mx-auto px-4 space-y-6">
 
         {{-- کارت‌های خلاصه --}}
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             {{-- کیف پول --}}
             <div class="card-fantasy">
                 <div class="flex items-center justify-between mb-2">
                     <p class="text-sm text-gray-500">💰 موجودی کیف پول</p>
-                    <a href="#" class="text-xs link-fantasy">شارژ</a>
+                    <a href="{{ route('wallet.index') }}" class="text-xs link-fantasy">شارژ</a>
                 </div>
                 <p class="text-3xl font-black" style="color: #669bbc;">
                     {{ number_format(auth()->user()->wallet_balance) }}
@@ -27,14 +27,7 @@
                 <p class="text-3xl font-black" style="color: #669bbc;">
                     {{ auth()->user()->orders()->count() }}
                 </p>
-                <a href="#" class="text-xs link-fantasy">مشاهده همه →</a>
-            </div>
-
-            {{-- علاقه‌مندی‌ها --}}
-            <div class="card-fantasy">
-                <p class="text-sm text-gray-500 mb-2">❤️ علاقه‌مندی‌ها</p>
-                <p class="text-3xl font-black" style="color: #669bbc;">0</p>
-                <a href="#" class="text-xs link-fantasy">مشاهده →</a>
+                <a href="{{ route('orders.index') }}" class="text-xs link-fantasy">مشاهده همه →</a>
             </div>
         </div>
 
@@ -42,7 +35,7 @@
         <div class="card-fantasy">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-black text-xl" style="color: #669bbc;">📦 آخرین سفارشات</h3>
-                <a href="#" class="link-fantasy text-sm">مشاهده همه →</a>
+                <a href="{{ route('orders.index') }}" class="link-fantasy text-sm">مشاهده همه →</a>
             </div>
 
             @php $orders = auth()->user()->orders()->latest()->take(5)->get(); @endphp
@@ -51,7 +44,7 @@
                 <div class="text-center py-8">
                     <div class="text-5xl mb-3">🛍️</div>
                     <p class="text-gray-500 mb-4">هنوز سفارشی ثبت نکرده‌اید.</p>
-                    <a href="{{ route('home') }}" class="btn-fantasy text-sm">شروع خرید</a>
+                    <a href="{{ route('products.index') }}" class="btn-fantasy text-sm">شروع خرید</a>
                 </div>
             @else
                 <div class="overflow-x-auto">
@@ -87,21 +80,16 @@
             @endif
         </div>
 
-        {{-- لینک‌های سریع --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {{-- لینک‌های سریع (بدون علاقه‌مندی‌ها) --}}
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <a href="{{ route('orders.index') }}" class="card-fantasy text-center hover:-translate-y-1 transition">
                 <div class="text-3xl mb-2">📦</div>
                 <p class="font-bold text-sm">سفارشات من</p>
-            </a>
-            <a href="#" class="card-fantasy text-center hover:-translate-y-1 transition">
-                <div class="text-3xl mb-2">❤️</div>
-                <p class="font-bold text-sm">علاقه‌مندی‌ها</p>
             </a>
             <a href="{{ route('wallet.index') }}" class="card-fantasy text-center hover:-translate-y-1 transition">
                 <div class="text-3xl mb-2">💰</div>
                 <p class="font-bold text-sm">کیف پول</p>
             </a>
-            {{-- 👇 گزینه «تنظیمات حساب» حذف شد یا به جای دیگری اشاره کرد --}}
             <a href="{{ route('cart.index') }}" class="card-fantasy text-center hover:-translate-y-1 transition">
                 <div class="text-3xl mb-2">🛒</div>
                 <p class="font-bold text-sm">سبد خرید</p>

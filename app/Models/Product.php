@@ -10,7 +10,7 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'slug', 'description', 'price', 'stock', 'image', 'category_id',
+        'name', 'slug', 'description', 'price', 'discount_price', 'stock', 'image', 'category_id',
     ];
 
     public function category()
@@ -43,5 +43,19 @@ class Product extends Model
             return $this->images->first()->url;
         }
         return $this->image_url;
+    }
+    public function getFinalPriceAttribute(): int
+    {
+        return $this->discount_price && $this->discount_price < $this->price
+            ? (int) $this->discount_price
+            : (int) $this->price;
+    }
+
+    public function getDiscountPercentAttribute(): int
+    {
+        if ($this->discount_price && $this->discount_price < $this->price && $this->price > 0) {
+            return (int) round((($this->price - $this->discount_price) / $this->price) * 100);
+        }
+        return 0;
     }
 }

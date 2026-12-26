@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 @section('content')
-    <h1 class="text-3xl font-black mb-6" style="color: #669bbc;">{{ isset($product) ? 'ویرایش محصول' : 'محصول جدید' }}</h1>
+    <h1 class="text-3xl font-black mb-6" style="color: #669bbc;">
+        {{ isset($product) ? 'ویرایش محصول' : 'محصول جدید' }}
+    </h1>
 
     <form method="POST"
           action="{{ isset($product) ? route('admin.products.update', $product) : route('admin.products.store') }}"
@@ -23,33 +25,42 @@
                     <option value="{{ $c->id }}" @selected(old('category_id', $product->category_id ?? '') == $c->id)>{{ $c->name }}</option>
                 @endforeach
             </select>
+            @error('category_id') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-                <label class="block font-bold mb-1">قیمت (تومان)</label>
+                <label class="block font-bold mb-1">قیمت اصلی (تومان)</label>
                 <input type="number" name="price" value="{{ old('price', $product->price ?? '') }}" class="input-fantasy" required>
+                @error('price') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
             </div>
+
+            <div>
+                <label class="block font-bold mb-1">قیمت با تخفیف (اختیاری)</label>
+                <input type="number" name="discount_price" value="{{ old('discount_price', $product->discount_price ?? '') }}" class="input-fantasy" placeholder="خالی بگذارید اگر تخفیف ندارد">
+                @error('discount_price') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
+            </div>
+
             <div>
                 <label class="block font-bold mb-1">موجودی</label>
                 <input type="number" name="stock" value="{{ old('stock', $product->stock ?? 0) }}" class="input-fantasy" required>
+                @error('stock') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
             </div>
         </div>
 
-        {{-- عکس اصلی --}}
         <div>
             <label class="block font-bold mb-1">عکس اصلی محصول</label>
             @if(isset($product) && $product->image_url)
                 <img src="{{ $product->image_url }}" class="w-32 h-32 rounded-2xl object-cover mb-2">
             @endif
             <input type="file" name="image" accept="image/*" class="input-fantasy">
+            @error('image') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
         </div>
 
-        {{-- گالری چند عکس --}}
         <div>
-            <label class="block font-bold mb-1">گالری عکس‌ها (چند عکس همزمان)</label>
+            <label class="block font-bold mb-1">گالری عکس‌ها (چند عکس)</label>
             <input type="file" name="gallery[]" accept="image/*" multiple class="input-fantasy">
-            <p class="text-xs text-gray-500 mt-1">می‌توانید با Ctrl چند عکس انتخاب کنید.</p>
+            <p class="text-xs text-gray-500 mt-1">با Ctrl چند عکس انتخاب کنید.</p>
 
             @if(isset($product) && $product->images->isNotEmpty())
                 <div class="grid grid-cols-4 gap-2 mt-3">
@@ -69,6 +80,7 @@
         <div>
             <label class="block font-bold mb-1">توضیحات</label>
             <textarea name="description" rows="4" class="input-fantasy">{{ old('description', $product->description ?? '') }}</textarea>
+            @error('description') <p class="text-red-500 text-sm">{{ $message }}</p> @enderror
         </div>
 
         <div class="flex gap-3 pt-4">

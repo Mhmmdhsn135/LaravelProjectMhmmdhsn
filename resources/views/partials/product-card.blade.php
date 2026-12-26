@@ -18,6 +18,13 @@
                 تنها {{ $product->stock }} عدد
             </span>
         @endif
+
+        {{-- برچسب درصد تخفیف --}}
+        @if($product->discount_percent > 0)
+            <span class="absolute top-3 left-3 text-xs font-bold px-2 py-1 rounded text-white" style="background: #edafb8;">
+                {{ $product->discount_percent }}% تخفیف
+            </span>
+        @endif
     </a>
 
     <div class="p-4 flex flex-col">
@@ -30,9 +37,24 @@
         </h3>
 
         <div class="mt-auto flex justify-between items-center">
-            <div class="flex items-center gap-1">
-                <span class="font-black text-[#669bbc]">{{ number_format($product->price) }}</span>
-                <span class="text-[10px] text-gray-500">تومان</span>
+            <div class="flex flex-col">
+                @if($product->discount_price && $product->discount_price < $product->price)
+                    <div class="flex items-center gap-1">
+                        <span class="font-black text-lg" style="color: #669bbc;">{{ number_format($product->final_price) }}</span>
+                        <span class="text-[10px] text-gray-500">تومان</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-xs text-gray-400 line-through">{{ number_format($product->price) }}</span>
+                        <span class="text-[10px] font-bold text-white px-1.5 py-0.5 rounded" style="background: #edafb8;">
+                            {{ $product->discount_percent }}%
+                        </span>
+                    </div>
+                @else
+                    <div class="flex items-center gap-1">
+                        <span class="font-black text-lg" style="color: #669bbc;">{{ number_format($product->price) }}</span>
+                        <span class="text-[10px] text-gray-500">تومان</span>
+                    </div>
+                @endif
             </div>
 
             {{-- دکمه سبد خرید --}}

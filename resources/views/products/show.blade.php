@@ -14,7 +14,6 @@
                 @if($product->image_url) @php $allImages->push($product->image_url); @endphp @endif
                 @foreach($product->images as $img) @php $allImages->push($img->url); @endphp @endforeach
 
-                {{-- تصویر اصلی --}}
                 <div class="card-fantasy p-6 flex items-center justify-center min-h-[400px]" style="background: linear-gradient(135deg, #a2d2ff40, #ffc8dd40);">
                     @if($allImages->isNotEmpty())
                         <img id="main-image" src="{{ $allImages->first() }}" alt="{{ $product->name }}" class="max-h-[400px] rounded-2xl object-contain transition-opacity duration-300">
@@ -23,7 +22,6 @@
                     @endif
                 </div>
 
-                {{-- تصاویر کوچک --}}
                 @if($allImages->count() > 1)
                     <div class="flex gap-2 mt-3 overflow-x-auto pb-1">
                         @foreach($allImages as $i => $url)
@@ -46,9 +44,21 @@
                     <span class="text-sm text-gray-500">(بدون نظر)</span>
                 </div>
 
+                {{-- قیمت (با تخفیف) --}}
                 <div class="mb-6">
-                    <span class="text-3xl font-black" style="color: #669bbc;">{{ number_format($product->price) }}</span>
-                    <span> تومان</span>
+                    @if($product->discount_price && $product->discount_price < $product->price)
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <span class="text-3xl font-black" style="color: #669bbc;">{{ number_format($product->final_price) }}</span>
+                            <span> تومان</span>
+                            <span class="text-lg text-gray-400 line-through">{{ number_format($product->price) }}</span>
+                            <span class="text-xs font-bold text-white px-2 py-1 rounded" style="background: #edafb8;">
+                                {{ $product->discount_percent }}% تخفیف
+                            </span>
+                        </div>
+                    @else
+                        <span class="text-3xl font-black" style="color: #669bbc;">{{ number_format($product->price) }}</span>
+                        <span> تومان</span>
+                    @endif
                 </div>
 
                 <div class="mb-6">
@@ -100,7 +110,7 @@
                                 @endif
                             </div>
                             <h3 class="font-bold text-sm truncate">{{ $rel->name }}</h3>
-                            <p class="font-black text-sm mt-1" style="color: #669bbc;">{{ number_format($rel->price) }} ت</p>
+                            <p class="font-black text-sm mt-1" style="color: #669bbc;">{{ number_format($rel->final_price) }} ت</p>
                         </a>
                     @endforeach
                 </div>

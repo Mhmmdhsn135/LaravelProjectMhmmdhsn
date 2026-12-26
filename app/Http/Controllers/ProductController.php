@@ -16,8 +16,16 @@ class ProductController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
+        // ✅ فیلتر دسته با پشتیبانی از زیرگروه‌ها
         if ($cat = $request->input('category')) {
-            $query->whereHas('category', fn($q) => $q->where('slug', $cat));
+            $category = Category::where('slug', $cat)->first();
+            if ($category) {
+                $categoryIds = $this->getAllDescendantIds($category);
+                $query->whereIn('category_id', $categoryIds);
+            } else {
+                // اگه دسته پیدا نشد، نتیجه خالی باشه
+                $query->whereRaw('1 = 0');
+            }
         }
 
         if ($min = $request->input('min_price')) {
@@ -41,7 +49,11 @@ class ProductController extends Controller
         };
 
         $products = $query->paginate(12)->withQueryString();
-        $categories = Category::all();
+
+        // ✅ فقط دسته‌های اصلی + زیرگروه‌ها (درختی)
+        $categories = Category::whereNull('parent_id')
+            ->with('children.children')  // تا ۳ سطح
+            ->get();
 
         return view('products.index', compact('products', 'categories'));
     }
@@ -54,5 +66,31 @@ class ProductController extends Controller
             ->get();
 
         return view('products.show', compact('product', 'related'));
+    }
+
+    /**
+     * گرفتن همه شناسه‌های زیرگروه‌ها (تا هر عمقی)
+     */
+    private function getAllDescendantIds(Category $category): array
+    {
+        $ids = [$category->id];
+
+        foreach ($category->children as $child) {
+            $ids = array_merge($ids, $this->getAllDescendantIds($child));
+        }
+
+        return $ids;
+    }
+    //تخفیف
+    public function discounts()
+    {
+        $products = Product::with('category', 'images')
+            ->whereNotNull('discount_price')
+            ->whereColumn('discount_price', '<', 'price')
+            ->where('stock', '>', 0)
+            ->latest()
+            ->paginate(12);
+
+        return view('products.discounts', compact('products'));
     }
 }

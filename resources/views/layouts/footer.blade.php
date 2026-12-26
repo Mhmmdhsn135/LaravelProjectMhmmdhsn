@@ -7,16 +7,16 @@
         <div>
             <h3 class="font-bold mb-3">راهنمای خرید</h3>
             <ul class="space-y-2 text-gray-600">
-                <li><a href="#" class="hover:text-[#669bbc]">نحوه ثبت سفارش</a></li>
-                <li><a href="#" class="hover:text-[#669bbc]">شرایط ارسال</a></li>
-                <li><a href="#" class="hover:text-[#669bbc]">مرجوعی و بازگشت</a></li>
-                <li><a href="#" class="hover:text-[#669bbc]">سوالات متداول</a></li>
+                <li><a href="{{ route('pages.how-to-order') }}" class="hover:text-[#669bbc]">نحوه ثبت سفارش</a></li>
+                <li><a href="{{ route('pages.shipping') }}" class="hover:text-[#669bbc]">شرایط ارسال</a></li>
+                <li><a href="{{ route('pages.returns') }}" class="hover:text-[#669bbc]">مرجوعی و بازگشت</a></li>
+                <li><a href="{{ route('pages.faq') }}" class="hover:text-[#669bbc]">سوالات متداول</a></li>
             </ul>
         </div>
         <div>
             <h3 class="font-bold mb-3">تماس با ما</h3>
             <ul class="space-y-2 text-gray-600">
-                <li>📞 {{ \App\Models\Setting::get('footer_phone', '') }}</li>
+                <li>📞 <span class="no-format">{{ \App\Models\Setting::get('footer_phone', '') }}</span></li>
                 <li>✉️ {{ \App\Models\Setting::get('footer_email', '') }}</li>
                 <li>📍 {{ \App\Models\Setting::get('footer_address', '') }}</li>
             </ul>

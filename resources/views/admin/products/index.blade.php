@@ -1,5 +1,4 @@
 @extends('layouts.admin')
-
 @section('content')
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-black" style="color: #669bbc;">محصولات</h1>
@@ -26,15 +25,25 @@
             @forelse($products as $p)
                 <tr class="border-t border-gray-100 hover:bg-[#ffc8dd]/20">
                     <td class="p-3">
-                        @if($p->image_url)
-                            <img src="{{ $p->image_url }}" class="w-12 h-12 rounded-xl object-cover">
-                        @else
-                            <span class="text-2xl">🎁</span>
+                        @if($p->primary_image_url)
+                            <img src="{{ $p->primary_image_url }}" class="w-12 h-12 rounded-xl object-cover">
                         @endif
                     </td>
                     <td class="p-3 font-bold">{{ $p->name }}</td>
                     <td class="p-3">{{ $p->category->name ?? '-' }}</td>
-                    <td class="p-3">{{ number_format($p->price) }}</td>
+                    <td class="p-3">
+                        @if($p->discount_price && $p->discount_price < $p->price)
+                            <div class="flex flex-col">
+                                <span class="font-black" style="color: #669bbc;">{{ number_format($p->final_price) }}</span>
+                                <span class="text-xs text-gray-400 line-through">{{ number_format($p->price) }}</span>
+                                <span class="text-[10px] font-bold text-white px-1.5 py-0.5 rounded w-fit mt-1" style="background: #edafb8;">
+                                {{ $p->discount_percent }}% تخفیف
+                            </span>
+                            </div>
+                        @else
+                            {{ number_format($p->price) }}
+                        @endif
+                    </td>
                     <td class="p-3 {{ $p->stock < 5 ? 'text-red-500 font-bold' : '' }}">{{ $p->stock }}</td>
                     <td class="p-3 flex gap-2">
                         <a href="{{ route('admin.products.edit', $p) }}" class="text-[#669bbc] font-bold">ویرایش</a>

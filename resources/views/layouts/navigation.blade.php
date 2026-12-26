@@ -71,7 +71,7 @@
                 <a href="{{ route('products.index') }}" class="hover:text-[#669bbc] whitespace-nowrap">همه محصولات</a>
 
                 {{-- دسته‌بندی کالاها (مگا منو) --}}
-                <div class="relative group">
+                <div class="relative group" x-data="{ activeCat: {{ \App\Models\Category::whereNull('parent_id')->first()->id ?? 'null' }} }">
                     <button class="hover:text-[#669bbc] whitespace-nowrap flex items-center gap-1 focus:outline-none py-2">
                         📂 دسته‌بندی کالاها
                         <span class="text-[10px]">▼</span>
@@ -83,19 +83,20 @@
 
                             {{-- ستون راست: دسته‌های مادر --}}
                             <div class="w-1/3 bg-[#F8F3EC] border-l border-gray-100 overflow-y-auto py-2">
-                                @foreach(\App\Models\Category::whereNull('parent_id')->with('children')->take(8)->get() as $index => $cat)
+                                @foreach(\App\Models\Category::whereNull('parent_id')->with('children')->take(8)->get() as $cat)
                                     <a href="{{ route('products.index', ['category' => $cat->slug]) }}"
-                                       class="block px-4 py-3 text-sm font-bold text-gray-700 hover:bg-white hover:text-[#669bbc] transition-colors {{ $index === 0 ? 'bg-white text-[#669bbc]' : '' }}">
+                                       @mouseenter="activeCat = {{ $cat->id }}"
+                                       class="block px-4 py-3 text-sm font-bold transition-colors"
+                                       :class="activeCat === {{ $cat->id }} ? 'bg-white text-[#669bbc]' : 'text-gray-700 hover:bg-white hover:text-[#669bbc]'">
                                         {{ $cat->name }}
                                     </a>
                                 @endforeach
                             </div>
 
-                            {{-- ستون چپ: زیرگروه‌ها (به صورت داینامیک) --}}
+                            {{-- ستون چپ: زیرگروه‌ها بر اساس دسته فعال --}}
                             <div class="w-2/3 p-6 overflow-y-auto">
                                 @foreach(\App\Models\Category::whereNull('parent_id')->with('children')->take(8)->get() as $cat)
-                                    {{-- هر دسته یک بخش دارد، اما فقط زیرگروه‌های دسته اول نمایش داده می‌شود --}}
-                                    <div x-data="{ hovered: {{ $loop->first ? 'true' : 'false' }} }">
+                                    <div x-show="activeCat === {{ $cat->id }}" x-cloak>
                                         @if($cat->children->isNotEmpty())
                                             <div class="grid grid-cols-2 gap-4">
                                                 @foreach($cat->children as $child)
@@ -105,6 +106,8 @@
                                                     </a>
                                                 @endforeach
                                             </div>
+                                        @else
+                                            <p class="text-gray-400 text-sm">زیرگروهی ثبت نشده است.</p>
                                         @endif
                                     </div>
                                 @endforeach
@@ -120,13 +123,15 @@
                     </div>
                 </div>
 
-                <a href="{{ route('products.index', ['sort' => 'cheapest']) }}" class="text-[#edafb8] hover:text-[#669bbc] whitespace-nowrap">تخفیف‌ها 🔥</a>
+                {{-- لینک تخفیف‌ها با مسیر جدید --}}
+                <a href="{{ route('products.discounts') }}" class="text-[#edafb8] hover:text-[#669bbc] whitespace-nowrap">تخفیف‌ها 🔥</a>
             </div>
 
             {{-- منوی موبایل (آکاردئونی) --}}
             <div x-show="mobileMenu" x-cloak class="md:hidden pb-4 space-y-2">
                 <a href="{{ route('home') }}" class="block py-2 border-b border-white/20 font-bold">خانه</a>
                 <a href="{{ route('products.index') }}" class="block py-2 border-b border-white/20 font-bold">همه محصولات</a>
+                <a href="{{ route('products.discounts') }}" class="block py-2 border-b border-white/20 font-bold text-[#edafb8]">تخفیف‌ها 🔥</a>
 
                 @foreach(\App\Models\Category::whereNull('parent_id')->with('children')->take(8)->get() as $cat)
                     <div>

@@ -3,14 +3,14 @@
 @theme {
     --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
 
-    /* پالت ترکیبی */
-    --color-fantasy-lilac: #EBD8EF;
-    --color-fantasy-pink: #F8EAF3;
-    --color-fantasy-purple: #DCC6E4;
-    --color-fantasy-cream: #F8F3EC;
-    --color-fantasy-blue: #a2d2ff;
-    --color-fantasy-teal: #669bbc;
-    --color-fantasy-text: #2d3047;
+    /* پالت ترکیبی جدید */
+    --color-fantasy-lilac: #ee7674;
+    --color-fantasy-pink: #f9b5ac;
+    --color-fantasy-purple: #d0d6b5;
+    --color-fantasy-cream: #ffffff;
+    --color-fantasy-blue: #987284;
+    --color-fantasy-teal: #0a3157;
+    --color-fantasy-text: #880d1e;
 }
 
 @layer base {
@@ -43,7 +43,7 @@
 
     .card-fantasy {
         @apply rounded-3xl shadow-sm p-6 transition-all duration-300 bg-white;
-        border: 1px solid rgba(220, 198, 228, 0.3);
+        border: 1px solid rgba(208, 214, 181, 0.4);
     }
     .card-fantasy:hover { @apply shadow-xl; }
 
@@ -53,7 +53,7 @@
     }
     .input-fantasy:focus {
         border-color: var(--color-fantasy-teal);
-        box-shadow: 0 0 0 3px rgba(162, 210, 255, 0.3);
+        box-shadow: 0 0 0 3px rgba(203, 238, 243, 0.5);
     }
 
     .link-fantasy {
@@ -63,7 +63,7 @@
 
     .badge-fantasy {
         @apply inline-block px-3 py-1 rounded-full text-xs font-bold;
-        background: var(--color-fantasy-lilac);
+        background: var(--color-fantasy-pink);
         color: var(--color-fantasy-text);
     }
 

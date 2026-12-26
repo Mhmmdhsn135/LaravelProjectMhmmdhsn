@@ -11,7 +11,7 @@ class CartController extends Controller
     public function index()
     {
         $items = Cart::current()->with('product.category')->get();
-        $total = $items->sum(fn($i) => $i->product->price * $i->quantity);
+        $total = $items->sum(fn($i) => $i->product->final_price * $i->quantity);
 
         return view('cart.index', compact('items', 'total'));
     }
@@ -25,11 +25,10 @@ class CartController extends Controller
         }
 
         $qty = $request->input('quantity', 1);
+        $cartItem = Cart::current()->where('product_id', $product->id)->first();
 
-        $query = Cart::current()->where('product_id', $product->id)->first();
-
-        if ($query) {
-            $query->increment('quantity', $qty);
+        if ($cartItem) {
+            $cartItem->increment('quantity', $qty);
         } else {
             Cart::create([
                 'user_id'    => auth()->id(),

@@ -17,9 +17,13 @@ class SettingsController extends Controller
 
     public function update(Request $request)
     {
+        $request->validate([
+            'shipping_express_cost' => 'nullable|integer|min:0',
+            'shipping_tipax_cost'   => 'nullable|integer|min:0',
+        ]);
+
         $data = $request->except(['_token', '_method']);
 
-        // فیلدهای عکسی که باید آپلود شوند
         $imageFields = ['site_logo', 'hero_image', 'about_image'];
 
         foreach ($imageFields as $field) {
@@ -30,21 +34,16 @@ class SettingsController extends Controller
                 }
                 $data[$field] = $request->file($field)->store('settings', 'public');
             } else {
-                // اگر فایل جدید نیامده، مقدار قبلی حفظ شود
                 unset($data[$field]);
             }
         }
 
-        // چک‌باکس‌ها (وقتی تیک نخورده باشند اصلاً ارسال نمی‌شوند)
-        $checkboxFields = ['promo_enabled'];
-        foreach ($checkboxFields as $field) {
-            $data[$field] = $request->has($field) ? '1' : '0';
-        }
+        $data['promo_enabled'] = $request->has('promo_enabled') ? '1' : '0';
 
         foreach ($data as $key => $value) {
             Setting::set($key, $value);
         }
 
-        return back()->with('success', 'تنظیمات با موفقیت ذخیره شد.');
+        return back()->with('success', 'تنظیمات ذخیره شد.');
     }
 }

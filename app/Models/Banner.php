@@ -6,13 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
-    protected $fillable = ['title', 'subtitle', 'image', 'link', 'button_text', 'sort_order', 'is_active'];
+    protected $fillable = [
+        'title',
+        'subtitle',
+        'url',
+        'link',
+        'button_text',
+        'is_active',
+        'sort_order',
+    ];
 
-    public function getUrlAttribute(): string
+    protected $casts = [
+        'is_active'  => 'boolean',
+        'sort_order' => 'integer',
+    ];
+
+    public function scopeActive($query)
     {
-        if (str_starts_with($this->image, 'http')) {
-            return $this->image;
-        }
-        return asset('storage/' . $this->image);
+        return $query->where('is_active', true)->orderBy('sort_order');
     }
 }

@@ -14,7 +14,7 @@
 <div class="min-h-screen flex flex-col items-center justify-center p-6">
     <div class="mb-6 text-center">
         <a href="/" class="text-4xl font-black" style="color: var(--color-fantasy-3);">
-            🎈 فانتزی‌فروشی 🎈
+             فانتزی‌فروشی
         </a>
     </div>
 

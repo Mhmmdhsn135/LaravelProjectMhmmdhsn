@@ -8,21 +8,26 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('banners', function (Blueprint $table) {
-            $table->id();
-            $table->string('title')->nullable();
-            $table->string('subtitle')->nullable();
-            $table->string('image');
-            $table->string('link')->nullable();
-            $table->string('button_text')->nullable();
-            $table->unsignedInteger('sort_order')->default(0);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
+        Schema::table('banners', function (Blueprint $table) {
+            if (!Schema::hasColumn('banners', 'subtitle')) {
+                $table->string('subtitle')->nullable()->after('title');
+            }
+            if (!Schema::hasColumn('banners', 'button_text')) {
+                $table->string('button_text')->nullable()->after('link');
+            }
+            if (!Schema::hasColumn('banners', 'is_active')) {
+                $table->boolean('is_active')->default(true)->after('button_text');
+            }
+            if (!Schema::hasColumn('banners', 'sort_order')) {
+                $table->unsignedInteger('sort_order')->default(0)->index()->after('is_active');
+            }
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('banners');
+        Schema::table('banners', function (Blueprint $table) {
+            $table->dropColumn(['subtitle', 'button_text', 'is_active', 'sort_order']);
+        });
     }
 };

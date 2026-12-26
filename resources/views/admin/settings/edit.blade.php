@@ -30,10 +30,10 @@
 
         {{-- نوار اطلاع‌رسانی --}}
         <div class="bg-white rounded-3xl shadow p-6 space-y-4">
-            <h2 class="font-black text-xl" style="color: #669bbc;">📢 نوار اطلاع‌رسانی بالای سایت</h2>
+            <h2 class="font-black text-xl" style="color: #669bbc;">📢 نوار اطلاع‌رسانی</h2>
 
             <div>
-                <label class="block font-bold mb-1">متن نوار</label>
+                <label class="block font-bold mb-1">متن</label>
                 <input type="text" name="topbar_text" value="{{ $settings['topbar_text'] ?? '' }}" class="input-fantasy">
             </div>
 
@@ -49,7 +49,27 @@
             </div>
         </div>
 
-        {{-- بنر اصلی --}}
+        {{-- هزینه‌های ارسال --}}
+        <div class="bg-white rounded-3xl shadow p-6 space-y-4">
+            <h2 class="font-black text-xl" style="color: #669bbc;">🚚 هزینه‌های ارسال</h2>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold mb-1">هزینه پست پیشتاز (تومان)</label>
+                    <input type="number" name="shipping_express_cost"
+                           value="{{ $settings['shipping_express_cost'] ?? 50000 }}"
+                           class="input-fantasy" min="0">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">هزینه تیپاکس (تومان)</label>
+                    <input type="number" name="shipping_tipax_cost"
+                           value="{{ $settings['shipping_tipax_cost'] ?? 80000 }}"
+                           class="input-fantasy" min="0">
+                </div>
+            </div>
+        </div>
+
+        {{-- بنر اصلی (Hero) --}}
         <div class="bg-white rounded-3xl shadow p-6 space-y-4">
             <h2 class="font-black text-xl" style="color: #669bbc;">🖼️ بنر اصلی (Hero)</h2>
 
@@ -70,7 +90,8 @@
                 </div>
                 <div>
                     <label class="block font-bold mb-1">لینک دکمه</label>
-                    <input type="text" name="hero_button_link" value="{{ $settings['hero_button_link'] ?? '' }}" class="input-fantasy">
+                    <input type="text" name="hero_button_link" value="{{ $settings['hero_button_link'] ?? '' }}" class="input-fantasy" placeholder="مثلاً /products">
+                    <p class="text-xs text-gray-500 mt-1">آدرس نسبی وارد کنید. مثلاً <code>/products</code></p>
                 </div>
             </div>
 
@@ -84,11 +105,11 @@
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <label class="block font-bold mb-1">رنگ گرادیانت شروع</label>
+                    <label class="block font-bold mb-1">گرادیانت شروع</label>
                     <input type="color" name="hero_bg_from" value="{{ $settings['hero_bg_from'] ?? '#ffc8dd' }}" class="w-full h-12 rounded-2xl">
                 </div>
                 <div>
-                    <label class="block font-bold mb-1">رنگ گرادیانت پایان</label>
+                    <label class="block font-bold mb-1">گرادیانت پایان</label>
                     <input type="color" name="hero_bg_to" value="{{ $settings['hero_bg_to'] ?? '#a2d2ff' }}" class="w-full h-12 rounded-2xl">
                 </div>
             </div>
@@ -97,10 +118,10 @@
         {{-- بنر تخفیف --}}
         <div class="bg-white rounded-3xl shadow p-6 space-y-4">
             <div class="flex items-center gap-3">
-                <h2 class="font-black text-xl" style="color: #669bbc;">🎉 بنر تخفیف وسط صفحه</h2>
+                <h2 class="font-black text-xl" style="color: #669bbc;">🎉 بنر تخفیف</h2>
                 <label class="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="promo_enabled" value="1" @checked(($settings['promo_enabled'] ?? '0') === '1') class="rounded">
-                    فعال باشد
+                    فعال
                 </label>
             </div>
 
@@ -112,6 +133,12 @@
             <div>
                 <label class="block font-bold mb-1">متن</label>
                 <input type="text" name="promo_text" value="{{ $settings['promo_text'] ?? '' }}" class="input-fantasy">
+            </div>
+
+            <div>
+                <label class="block font-bold mb-1">لینک دکمه (آدرس صفحه مقصد)</label>
+                <input type="text" name="promo_button_link" value="{{ $settings['promo_button_link'] ?? '' }}" class="input-fantasy" placeholder="مثلاً /discounts یا /products?sort=cheapest">
+                <p class="text-xs text-gray-500 mt-1">آدرس نسبی وارد کنید. مثلاً <code>/products</code></p>
             </div>
 
             <div class="grid grid-cols-2 gap-4">
@@ -205,7 +232,7 @@
             </div>
 
             <div>
-                <label class="block font-bold mb-1">متن کپی‌رایت</label>
+                <label class="block font-bold mb-1">کپی‌رایت</label>
                 <input type="text" name="footer_copyright" value="{{ $settings['footer_copyright'] ?? '' }}" class="input-fantasy">
             </div>
         </div>

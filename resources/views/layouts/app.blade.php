@@ -9,7 +9,7 @@
     <!-- فونت فارسی -->
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
 
-    <!-- اسکریپت Alpine.js (اینجا قرار می‌گیرد) -->
+    <!-- اسکریپت Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -30,5 +30,40 @@
 </main>
 
 @include('layouts.footer')
+
+{{-- اسکریپت جداکننده سه‌رقمی اعداد (با نادیده گرفتن عناصر no-format) --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const skipClasses = ['no-format', 'phone'];
+
+        function shouldSkip(node) {
+            let el = node.parentElement;
+            while (el) {
+                if (skipClasses.some(cls => el.classList.contains(cls))) {
+                    return true;
+                }
+                if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA', 'CODE', 'PRE'].includes(el.tagName)) {
+                    return true;
+                }
+                el = el.parentElement;
+            }
+            return false;
+        }
+
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        const regex = /\b\d{4,}\b/g;
+
+        let node;
+        while ((node = walker.nextNode())) {
+            if (shouldSkip(node)) continue;
+
+            if (regex.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(regex, function (num) {
+                    return parseInt(num, 10).toLocaleString('en-US');
+                });
+            }
+        }
+    });
+</script>
 </body>
 </html>
